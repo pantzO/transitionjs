@@ -1,0 +1,41 @@
+# GitHub Pages: the same site as .gitlab-ci.yml builds on PLMlab, served at
+# https://pantzo.github.io/transitionjs/. GitHub receives the repository through
+# PLMlab's push mirror; nobody pushes here directly.
+# Keep the two build recipes in sync (files copied, pandoc options).
+name: pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+      - name: Build the site
+        run: |
+          mkdir -p public
+          cp -r index.html LICENSE transition.js transition.css tableofcontents.js graph.js poll.js poll.css themes examples docs public/
+          pandoc README.md -s -f gfm -t html5 --metadata pagetitle="Transition.js" --metadata lang=en -c docs/doc.css -o public/readme.html
+          pandoc GUIDE.md  -s -f gfm -t html5 --metadata pagetitle="Transition.js - guide" --metadata lang=fr -c docs/doc.css -o public/guide.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4
