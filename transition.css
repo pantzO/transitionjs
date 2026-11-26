@@ -33,6 +33,10 @@ body {
 	left: 0;
 	display: flex;
 	flex-direction: column;
+	/* Touch screens: a swipe belongs to the deck, not to the browser. Without this
+	 * the browser claims the gesture for panning (pointercancel) and the engine
+	 * never sees the end of the swipe. Pinch-zoom stays available. */
+	touch-action: pinch-zoom;
 }
 
 /* Inline mode: slides side by side, #slides is shifted left. */
@@ -104,6 +108,7 @@ body.navigate #slides {
 	width: calc(var(--columns) * 100vw);
 	transform: scale(var(--scale));
 	transform-origin: 0 0;
+	touch-action: auto;			/* the overview is scrolled with the finger */
 	/* room around the grid so that any slide can be centred on screen */
 	padding: calc(25vh / var(--scale)) calc(10vw / var(--scale));
 }
