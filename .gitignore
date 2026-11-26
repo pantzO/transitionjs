@@ -8,3 +8,5 @@ test/shots/
 *.toc
 .DS_Store
 server/node_modules/
+*.swp
+*.patch
